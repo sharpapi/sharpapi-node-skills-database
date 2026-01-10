@@ -2,6 +2,9 @@ const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
 
 /**
  * Service for accessing Skills Database API using SharpAPI.com
+ *
+ * Provides access to a comprehensive database of professional skills with detailed information.
+ * All endpoints are synchronous and return immediate responses.
  */
 class SharpApiSkillsDatabaseService extends SharpApiCoreService {
   /**
@@ -10,131 +13,46 @@ class SharpApiSkillsDatabaseService extends SharpApiCoreService {
    * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
    */
   constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
-    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-skills-database/1.0.1');
+    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-skills-database/1.0.2');
   }
 
   /**
-   * Get list of all available skills
+   * Get list of all available skills (synchronous endpoint)
    *
-   * @returns {Promise<object>} - List of skills
+   * Retrieves a paginated list of skills with optional filtering.
+   *
+   * @param {object} [options={}] - Query options
+   * @param {number} [options.page=1] - Page number for pagination
+   * @param {number} [options.per_page=10] - Items per page (default 10, min 0, max 100)
+   * @param {boolean} [options.include_related] - Include related skills with their weights
+   * @param {string} [options.name] - Filter by skill name
+   * @returns {Promise<object>} - Paginated list of skills with data, links, and meta
+   *
+   * @example
+   * const skills = await service.getSkillsList({ page: 2, per_page: 50, name: 'JavaScript' });
+   * console.log('Total skills:', skills.meta.total);
+   * console.log('Current page:', skills.meta.current_page);
+   * skills.data.forEach(skill => console.log(skill.name));
    */
-  async getSkillsList() {
-    const response = await this.makeRequest('GET', '/utilities/skills_list');
-    return response.data;
+  async getSkillsList(options = {}) {
+    const response = await this.makeRequest('GET', '/utilities/skills_list', options);
+    return response;
   }
 
   /**
-   * Get detailed information about a specific skill by UUID
+   * Get detailed information about a specific skill by UUID (synchronous endpoint)
    *
    * @param {string} uuid - The UUID of the skill
-   * @returns {Promise<object>} - Skill information
+   * @returns {Promise<object>} - Detailed skill information including name, description, related skills, etc.
+   *
+   * @example
+   * const skill = await service.getSkillDetails('1ef266de-5a6c-67d6-86a1-06bb2780ed98');
+   * console.log('Skill:', skill.name);
+   * console.log('Description:', skill.description);
    */
   async getSkillDetails(uuid) {
     const response = await this.makeRequest('GET', `/utilities/skills_details/${uuid}`);
-    return response.data;
-  }
-
-  /**
-   * Get information about a specific skill by ID (alias for getSkillDetails)
-   *
-   * @param {string} skillId - The ID of the skill
-   * @returns {Promise<object>} - Skill information
-   */
-  async getSkillById(skillId) {
-    return this.getSkillDetails(skillId);
-  }
-
-  /**
-   * Search for skills by name or keyword
-   *
-   * @param {string} query - The search query
-   * @param {object} [options] - Additional options for search
-   * @param {number} [options.limit=20] - Maximum number of results to return
-   * @param {number} [options.offset=0] - Number of results to skip
-   * @param {string} [options.category] - Filter by skill category
-   * @param {string} [options.type] - Filter by skill type
-   * @returns {Promise<object>} - Search results
-   */
-  async searchSkills(query, options = {}) {
-    const data = { query, ...options };
-    const response = await this.makeRequest('GET', '/utility/skills/search', data);
-    return response.data;
-  }
-
-  /**
-   * Get all skill categories
-   *
-   * @returns {Promise<object>} - List of skill categories
-   */
-  async getSkillCategories() {
-    const response = await this.makeRequest('GET', '/utility/skills/categories');
-    return response.data;
-  }
-
-  /**
-   * Get all skill types
-   *
-   * @returns {Promise<object>} - List of skill types
-   */
-  async getSkillTypes() {
-    const response = await this.makeRequest('GET', '/utility/skills/types');
-    return response.data;
-  }
-
-  /**
-   * Get related skills for a specific skill
-   *
-   * @param {string} skillId - The ID of the skill
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=10] - Maximum number of related skills to return
-   * @returns {Promise<object>} - Related skills
-   */
-  async getRelatedSkills(skillId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/skills/${skillId}/related`, data);
-    return response.data;
-  }
-
-  /**
-   * Get skills by category
-   *
-   * @param {string} categoryId - The ID of the category
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=20] - Maximum number of skills to return
-   * @param {number} [options.offset=0] - Number of skills to skip
-   * @returns {Promise<object>} - Skills in the category
-   */
-  async getSkillsByCategory(categoryId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/skills/category/${categoryId}`, data);
-    return response.data;
-  }
-
-  /**
-   * Get skills by type
-   *
-   * @param {string} typeId - The ID of the type
-   * @param {object} [options] - Additional options
-   * @param {number} [options.limit=20] - Maximum number of skills to return
-   * @param {number} [options.offset=0] - Number of skills to skip
-   * @returns {Promise<object>} - Skills of the type
-   */
-  async getSkillsByType(typeId, options = {}) {
-    const data = { ...options };
-    const response = await this.makeRequest('GET', `/utility/skills/type/${typeId}`, data);
-    return response.data;
-  }
-
-  /**
-   * Validate if a skill exists in the database
-   *
-   * @param {string} skillName - The name of the skill to validate
-   * @returns {Promise<object>} - Validation result
-   */
-  async validateSkill(skillName) {
-    const data = { skill: skillName };
-    const response = await this.makeRequest('POST', '/utility/skills/validate', data);
-    return response.data;
+    return response;
   }
 }
 
