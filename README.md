@@ -5,7 +5,7 @@
 ## 🎯 Access comprehensive skills database — powered by SharpAPI.
 
 [![npm version](https://img.shields.io/npm/v/@sharpapi/sharpapi-node-skills-database.svg)](https://www.npmjs.com/package/@sharpapi/sharpapi-node-skills-database)
-[![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-skills-database.svg)](https://github.com/sharpapi/sharpapi-node-client/blob/master/LICENSE.md)
+[![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-skills-database.svg)](LICENSE.md)
 
 **SharpAPI Skills Database** provides access to a comprehensive database of professional skills with detailed information. Perfect for HR tech, recruitment platforms, and career development applications.
 
@@ -20,8 +20,9 @@
 5. [Examples](#examples)
 6. [Use Cases](#use-cases)
 7. [API Endpoint](#api-endpoint)
-8. [Related Packages](#related-packages)
-9. [License](#license)
+8. [Error Handling](#error-handling)
+9. [Related Packages](#related-packages)
+10. [License](#license)
 
 ---
 
@@ -54,23 +55,18 @@ const { SharpApiSkillsDatabaseService } = require('@sharpapi/sharpapi-node-skill
 const apiKey = process.env.SHARP_API_KEY; // Store your API key in environment variables
 const service = new SharpApiSkillsDatabaseService(apiKey);
 
-const text = 'Your content here...';
-
-async function processText() {
+async function listSkills() {
   try {
-    // Submit processing job
-    const statusUrl = await service.processContent(text);
-    console.log('Job submitted. Status URL:', statusUrl);
-
-    // Fetch results (polls automatically until complete)
-    const result = await service.fetchResults(statusUrl);
-    console.log('Result:', result.getResultJson());
+    // Synchronous: no job, no polling
+    const response = await service.getSkillsList({ name: 'JavaScript', per_page: 20 });
+    console.log('Total:', response.data.meta.total);
+    response.data.data.forEach((skill) => console.log(skill.id, skill.name));
   } catch (error) {
     console.error('Error:', error.message);
   }
 }
 
-processText();
+listSkills();
 ```
 
 ---
@@ -81,9 +77,12 @@ processText();
 
 This utility provides synchronous data access. Refer to the [Postman Documentation](https://documenter.getpostman.com/view/31106842/2s9Ye8faUp) for query parameters and response format.
 
+- `getSkillsList(options)`: paginated list. Options: `page`, `per_page` (default 15, max 100), `name` (partial match), `include_related` (adds `related_skills` with `weight`).
+- `getSkillDetails(uuid)`: one skill with its `related_skills`.
+
 ### Response Format
 
-Returns JSON data immediately (synchronous operation).
+Returns JSON data immediately (synchronous operation). Each method returns the axios response; the body is in `response.data`. Skills have `id`, `name`, `slug`; the list adds `links` and `meta`, the details wrap the skill in `data`.
 
 ---
 
@@ -96,12 +95,13 @@ const { SharpApiSkillsDatabaseService } = require('@sharpapi/sharpapi-node-skill
 
 const service = new SharpApiSkillsDatabaseService(process.env.SHARP_API_KEY);
 
-// Customize polling behavior if needed
-service.setApiJobStatusPollingInterval(10);  // Poll every 10 seconds
-service.setApiJobStatusPollingWait(180);     // Wait up to 3 minutes
+async function main() {
+  const skill = (await service.getSkillDetails('1ef266de-5a6c-67d6-86a1-06bb2780ed98')).data.data;
+  console.log(skill.name);
+  skill.related_skills.forEach((related) => console.log(related.name, related.weight));
+}
 
-// Use the service
-// ... (implementation depends on specific service)
+main().catch(console.error);
 ```
 
 For more examples, visit the [Product Page](https://sharpapi.com/en/catalog/utility/skills-database-api).
@@ -121,11 +121,17 @@ For more examples, visit the [Product Page](https://sharpapi.com/en/catalog/util
 
 ## API Endpoint
 
-**GET** `/utilities/skills_list`
+**GET** `/utilities/skills_list`, **GET** `/utilities/skills_details/{uuid}`
 
 For detailed API specifications, refer to:
 - [Postman Documentation](https://documenter.getpostman.com/view/31106842/2s9Ye8faUp)
 - [Product Page](https://sharpapi.com/en/catalog/utility/skills-database-api)
+
+---
+
+## Error Handling
+
+API errors throw `SharpApiError` (from `@sharpapi/sharpapi-node-core`) with `statusCode` and `message`; a 402 (quota too low) also has `estimatedWords` and `remainingWords`. Results are in `response.data`.
 
 ---
 
@@ -146,7 +152,7 @@ This project is licensed under the MIT License. See the [LICENSE.md](LICENSE.md)
 ## Support
 
 - **Documentation**: [SharpAPI.com Documentation](https://sharpapi.com/documentation)
-- **Issues**: [GitHub Issues](https://github.com/sharpapi/sharpapi-node-client/issues)
+- **Issues**: [GitHub Issues](https://github.com/sharpapi/sharpapi-node-skills-database/issues)
 - **Email**: contact@sharpapi.com
 
 ---
