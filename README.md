@@ -9,6 +9,8 @@
 
 **SharpAPI Skills Database** provides access to a comprehensive database of professional skills with detailed information. Perfect for HR tech, recruitment platforms, and career development applications.
 
+Learn more about the [Skills Database API](https://sharpapi.com/en/catalog/utility/skills-database-api) on SharpAPI.com.
+
 ---
 
 ## 📋 Table of Contents
@@ -140,6 +142,12 @@ API errors throw `SharpApiError` (from `@sharpapi/sharpapi-node-core`) with `sta
 - [@sharpapi/sharpapi-node-related-skills](https://www.npmjs.com/package/@sharpapi/sharpapi-node-related-skills)
 - [@sharpapi/sharpapi-node-job-positions-database](https://www.npmjs.com/package/@sharpapi/sharpapi-node-job-positions-database)
 - [@sharpapi/sharpapi-node-parse-resume](https://www.npmjs.com/package/@sharpapi/sharpapi-node-parse-resume)
+
+Related APIs on SharpAPI.com:
+
+- [Related Skills Generator API](https://sharpapi.com/en/catalog/ai/hr-tech/related-skills-generator)
+- [Job Positions API](https://sharpapi.com/en/catalog/utility/job-positions-api)
+- [Resume/CV Parsing API](https://sharpapi.com/en/catalog/ai/hr-tech/resume-cv-parsing)
 
 ---
 
